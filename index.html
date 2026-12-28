@@ -92,6 +92,11 @@ button:focus-visible,select:focus-visible{outline:3px solid #9dbaff;outline-offs
 <select id="difficulty" aria-label="Poziom trudności"><option value="veryeasy">Bardzo łatwy</option><option value="easy">Łatwy</option><option value="medium" selected>Średni</option><option value="hard">Trudny</option><option value="expert">Ekspert</option></select>
 <button class="action" id="newGameBtn" style="padding:10px 14px;white-space:nowrap">Rozpocznij</button><button class="action primary" id="dailyBtn" style="padding:10px 12px;white-space:nowrap">Wyzwanie dnia</button>
 </div>
+<section class="stats-panel" id="dailySummary" style="margin-top:0;padding:12px 14px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong style="font-size:14px">Wyzwanie dnia</strong><span style="font-size:12px;color:var(--muted)">Seria: <b id="dailyStreak">0</b> dni</span></div>
+<p id="dailyStatus" class="stats-empty" style="margin:7px 0">Codzienna plansza czeka na rozwiązanie.</p>
+<div id="dailyHistory" style="font-size:11px;color:var(--muted)"></div>
+</section>
 <section class="stats-panel" id="statsPanel" aria-label="Statystyki gracza" hidden>
 <div class="stats-heading"><h2>Twoje statystyki</h2><button class="stats-reset" id="resetStatsBtn" type="button">Wyzeruj statystyki</button></div>
 <div class="stats-grid">
@@ -122,7 +127,7 @@ function dateSeed(key){let h=2166136261;for(let i=0;i<key.length;i++){h^=key.cha
 function loadDailyData(){try{let x=JSON.parse(localStorage.getItem('sudokuDailyChallenge'));if(x&&typeof x==='object')return {completedDates:Array.isArray(x.completedDates)?x.completedDates:[],history:Array.isArray(x.history)?x.history:[]}}catch(e){}return {completedDates:[],history:[]}}
 function saveDailyData(){try{localStorage.setItem('sudokuDailyChallenge',JSON.stringify(dailyData))}catch(e){}}
 function dailyStreak(){let set=new Set(dailyData.completedDates),d=new Date();if(!set.has(dateKey(d)))d.setDate(d.getDate()-1);let n=0;while(set.has(dateKey(d))){n++;d.setDate(d.getDate()-1)}return n}
-function updateDailyButton(){let done=dailyData.completedDates.includes(dateKey());$('dailyBtn').textContent=done?'Wyzwanie ukończone ✓':'Wyzwanie dnia';$('dailyBtn').title='Seria: '+dailyStreak()+' dni'}
+function updateDailyButton(){let done=dailyData.completedDates.includes(dateKey());$('dailyBtn').textContent=done?'Wyzwanie ukończone ✓':'Wyzwanie dnia';$('dailyBtn').title='Seria: '+dailyStreak()+' dni';if($('dailyStreak'))$('dailyStreak').textContent=dailyStreak();if($('dailyStatus'))$('dailyStatus').textContent=done?'Dzisiejsze wyzwanie ukończone! Wróć jutro, aby przedłużyć serię.':'Rozwiąż dzisiejszą planszę, aby zapisać dzień w serii.';if($('dailyHistory'))$('dailyHistory').textContent=dailyData.history.length?'Ostatnie: '+dailyData.history.slice(0,5).map(x=>x.date+' ('+formatTime(x.seconds)+')').join(' · '):'Historia ukończonych wyzwań pojawi się tutaj.'}
 function candidates(g,r,c){let used=new Set();for(let i=0;i<9;i++){used.add(g[r][i]);used.add(g[i][c]);used.add(g[3*Math.floor(r/3)+Math.floor(i/3)][3*Math.floor(c/3)+i%3])}let out=[];for(let n=1;n<=9;n++)if(!used.has(n))out.push(n);return out}
 function solve(g,random=false){let best=null,opts=null;for(let r=0;r<9;r++)for(let c=0;c<9;c++)if(!g[r][c]){let o=candidates(g,r,c);if(!opts||o.length<opts.length){best=[r,c];opts=o;if(o.length<=1)break}}if(!best)return true;let [r,c]=best;if(random)shuffle(opts);for(let n of opts){g[r][c]=n;if(solve(g,random))return true;g[r][c]=0}return false}
 function countSolutions(g,limit=2){let found=0;function rec(){if(found>=limit)return;let best=null,opts=null;for(let r=0;r<9;r++)for(let c=0;c<9;c++)if(!g[r][c]){let o=candidates(g,r,c);if(!opts||o.length<opts.length){best=[r,c];opts=o}}if(!best){found++;return}let [r,c]=best;for(let n of opts){g[r][c]=n;rec();g[r][c]=0;if(found>=limit)return}}rec();return found}
