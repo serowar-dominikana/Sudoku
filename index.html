@@ -22,7 +22,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 h1{font-size:20px;margin:0}.stats{display:flex;gap:8px}.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 11px;text-align:center;min-width:76px;box-shadow:var(--shadow)}
 .stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}.stat strong{font-variant-numeric:tabular-nums;font-size:16px}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
-.board{display:grid;grid-template-columns:repeat(9,1fr);aspect-ratio:1;border:2px solid #53647b;border-radius:5px;overflow:hidden;touch-action:manipulation}
+.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));aspect-ratio:1;border:2px solid #53647b;border-radius:5px;overflow:hidden;touch-action:manipulation}
 .cell{min-width:0;min-height:0;position:relative;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:clamp(17px,5vw,26px);font-weight:600;padding:0}
 .cell:nth-child(3n){border-right:2px solid var(--strong)}.cell:nth-child(9n){border-right:0}
 .cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--strong)}
