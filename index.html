@@ -43,8 +43,12 @@ h1{font-size:20px;margin:0}.stats{display:flex;gap:8px}.stat{background:var(--pa
 .controls{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin-top:14px}
 .num{aspect-ratio:1;border-radius:11px;background:#edf2fa;color:#243b60;font-size:clamp(17px,4.8vw,22px);font-weight:700}
 .num:active,.action:active{transform:scale(.97)}.num:disabled{opacity:.35}
-.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
 .action{background:#f0f3f8;color:#43536c;border-radius:11px;padding:11px 5px;font-size:12px;font-weight:700}
+.game-toolbar{margin-top:12px;gap:7px}
+.game-toolbar .action{min-width:0;min-height:62px;padding:7px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.15;font-size:10px;white-space:normal;text-align:center}
+.game-toolbar .tool-icon{font-size:19px;line-height:1.1;font-weight:800}
+@media(max-width:370px){.game-toolbar{gap:5px}.game-toolbar .action{min-height:58px;font-size:9px}.game-toolbar .tool-icon{font-size:17px}}
 .action.primary{background:var(--blue);color:#fff}.action.active{background:#dce8ff;color:var(--blue)}
 .settings{display:flex;gap:8px;align-items:center;margin:14px 0}
 select{flex:1;min-width:0;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px}
@@ -96,17 +100,19 @@ body[data-theme="mint"] .cell.given{color:#244536}
 <section class="panel">
 <div class="board" id="board" role="grid" aria-label="Plansza Sudoku"></div>
 <div class="controls" id="numbers" aria-label="Wybór cyfry"></div>
-<div class="actions">
-<button class="action" id="notesBtn">✎ Notatki: WYŁ.</button>
-<button class="action" id="undoBtn">↶ Cofnij</button>
-<button class="action" id="eraseBtn">⌫ Usuń</button>
-<button class="action primary" id="hintBtn">✦ Podpowiedź</button><button class="action" id="trainerBtn">🧠 Trener</button>
-</div>
-<div class="actions">
-<button class="action" id="fillNotesBtn">Uzupełnij notatki</button><button class="action" id="clearNotesBtn">Wyczyść notatki</button><button class="action" id="checkBtn">Sprawdź</button>
-<button class="action" id="newBtn">Nowa gra</button>
-<button class="action" id="pauseBtn">Pauza</button>
-<button class="action" id="restartBtn">Od początku</button><button class="action active" id="singlesBtn">Pojedyncze: WŁ.</button>
+<div class="actions game-toolbar" aria-label="Narzędzia gry">
+<button class="action" id="notesBtn"><span class="tool-icon">✎</span><span>Notatki: WYŁ.</span></button>
+<button class="action" id="undoBtn"><span class="tool-icon">↶</span><span>Cofnij</span></button>
+<button class="action" id="eraseBtn"><span class="tool-icon">⌫</span><span>Usuń</span></button>
+<button class="action primary" id="hintBtn"><span class="tool-icon">✦</span><span>Podpowiedź</span></button>
+<button class="action" id="trainerBtn"><span class="tool-icon">🧠</span><span>Trener</span></button>
+<button class="action" id="fillNotesBtn"><span class="tool-icon">✚</span><span>Auto-notatki</span></button>
+<button class="action" id="clearNotesBtn"><span class="tool-icon">✕</span><span>Wyczyść notatki</span></button>
+<button class="action" id="checkBtn"><span class="tool-icon">✓</span><span>Sprawdź</span></button>
+<button class="action" id="newBtn"><span class="tool-icon">＋</span><span>Nowa gra</span></button>
+<button class="action" id="pauseBtn"><span class="tool-icon">Ⅱ</span><span>Pauza</span></button>
+<button class="action" id="restartBtn"><span class="tool-icon">⟲</span><span>Od początku</span></button>
+<button class="action active" id="singlesBtn"><span class="tool-icon">①</span><span>Pojedyncze: WŁ.</span></button>
 </div>
 <section class="preferences" id="trainerPanel" hidden style="margin-top:12px;margin-bottom:0"><strong>Trener Sudoku</strong><p id="trainerText" class="pref-note" style="font-size:13px;line-height:1.55">Wybierz puste pole i kliknij „Wyjaśnij pole”, aby poznać możliwe cyfry i sposób ich eliminacji.</p><div id="trainerCandidates" style="display:flex;flex-wrap:wrap;gap:6px;margin:9px 0"></div><button class="action primary" id="explainBtn" type="button" style="width:100%">Wyjaśnij wybrane pole</button></section>
 <p class="message" id="message" aria-live="polite">Wybierz pole, a następnie cyfrę.</p>
