@@ -1,0 +1,18 @@
+{
+  "name": "Sudoku – klasyczna gra logiczna",
+  "short_name": "Sudoku",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#f7f8fc",
+  "description": "Klasyczna gra Sudoku po polsku, działająca offline.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
