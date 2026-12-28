@@ -23,9 +23,9 @@ h1{font-size:20px;margin:0}.stats{display:flex;gap:8px}.stat{background:var(--pa
 .stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}.stat strong{font-variant-numeric:tabular-nums;font-size:16px}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
 .board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));aspect-ratio:1;border:2px solid #53647b;border-radius:5px;overflow:hidden;touch-action:manipulation}
-.cell{min-width:0;min-height:0;position:relative;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:var(--cell-digit-size,clamp(17px,5vw,26px));font-weight:600;padding:0}
-.cell:nth-child(3n){border-right:2px solid var(--strong)}.cell:nth-child(9n){border-right:0}
-.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--strong)}
+.cell{min-width:0;min-height:0;position:relative;background:#fff;border-right:1px solid #aebbd0;border-bottom:1px solid #aebbd0;display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:var(--cell-digit-size,clamp(17px,5vw,26px));font-weight:600;padding:0}
+.cell:nth-child(3n){border-right:3px solid var(--strong)}.cell:nth-child(9n){border-right:0}
+.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:3px solid var(--strong)}
 .cell.given{background:var(--given);color:#24344b;font-weight:800}
 .cell.selected{background:#dce8ff!important;box-shadow:inset 0 0 0 2px var(--blue);z-index:1}
 .cell.peer{background:#f1f5fc}.cell.same{background:#e4edff}.cell.error{color:var(--red);background:#fff0f1}.cell.conflict{background:#ffe3e6!important;color:#b42336!important;box-shadow:inset 0 0 0 1px #d9485b}.cell.hinted{color:var(--green)}
@@ -52,7 +52,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #9dbaff;outline-offs
 .message{min-height:22px;text-align:center;color:var(--muted);font-size:13px;margin:10px 0 0}
 .footer{text-align:center;color:#99a4b5;font-size:11px;margin-top:14px}
 body[data-theme="night"]{--bg:#182235;--paper:#243249;--ink:#edf3ff;--muted:#a9b8ce;--line:#40516c;--strong:#8294b0;--blue:#8db4ff;--blue-soft:#30466a;--given:#34445c;--shadow:0 12px 35px #07101f55}
-body[data-theme="night"] .cell{background:#26364d;color:#a9c7ff}
+body[data-theme="night"] .cell{background:#26364d;color:#a9c7ff;border-color:#63738b}
 body[data-theme="night"] .cell.given{background:#34445b;color:#f0f4fb}
 body[data-theme="night"] .cell.peer{background:#30415b}
 body[data-theme="night"] .cell.same{background:#40577b}
@@ -100,7 +100,7 @@ body[data-theme="mint"] .cell.given{color:#244536}
 <button class="action" id="notesBtn">✎ Notatki: WYŁ.</button>
 <button class="action" id="undoBtn">↶ Cofnij</button>
 <button class="action" id="eraseBtn">⌫ Usuń</button>
-<button class="action primary" id="hintBtn">✦ Podpowiedź</button>
+<button class="action primary" id="hintBtn">✦ Podpowiedź</button><button class="action" id="trainerBtn">🧠 Trener</button>
 </div>
 <div class="actions">
 <button class="action" id="fillNotesBtn">Uzupełnij notatki</button><button class="action" id="clearNotesBtn">Wyczyść notatki</button><button class="action" id="checkBtn">Sprawdź</button>
@@ -108,6 +108,7 @@ body[data-theme="mint"] .cell.given{color:#244536}
 <button class="action" id="pauseBtn">Pauza</button>
 <button class="action" id="restartBtn">Od początku</button><button class="action active" id="singlesBtn">Pojedyncze: WŁ.</button>
 </div>
+<section class="preferences" id="trainerPanel" hidden style="margin-top:12px;margin-bottom:0"><strong>Trener Sudoku</strong><p id="trainerText" class="pref-note" style="font-size:13px;line-height:1.55">Wybierz puste pole i kliknij „Wyjaśnij pole”, aby poznać możliwe cyfry i sposób ich eliminacji.</p><div id="trainerCandidates" style="display:flex;flex-wrap:wrap;gap:6px;margin:9px 0"></div><button class="action primary" id="explainBtn" type="button" style="width:100%">Wyjaśnij wybrane pole</button></section>
 <p class="message" id="message" aria-live="polite">Wybierz pole, a następnie cyfrę.</p>
 </section>
 <div class="settings">
@@ -177,6 +178,19 @@ function enter(n){if(selected<0){$('message').textContent='Najpierw wybierz pole
 function erase(){if(selected<0||puzzle[selected])return;snapshot();values[selected]=0;notes[selected]=[];pruneNotes();save();render()}
 function fillNotes(){snapshot();let grid=Array.from({length:9},(_,r)=>values.slice(r*9,r*9+9));for(let i=0;i<81;i++){if(values[i]===0){let r=Math.floor(i/9),c=i%9;notes[i]=candidates(grid,r,c)}}$('message').textContent='Uzupełniono notatki możliwymi cyframi.';save();render()}function clearNotes(){if(!notes.some(a=>a.length))return;snapshot();notes=Array.from({length:81},()=>[]);$('message').textContent='Wyczyszczono wszystkie notatki.';save();render()}function undo(){let h=history.pop();if(!h)return;$('message').textContent='Cofnięto ruch.';values=h.values;notes=h.notes;mistakes=h.mistakes;save();render();updateStats()}
 function hint(){if(selected<0){$('message').textContent='Wybierz pole do podpowiedzi.';return}if(puzzle[selected]){$('message').textContent='Wybierz puste pole.';return}snapshot();values[selected]=solution[selected];notes[selected]=[];pruneNotes();$('message').textContent='Podpowiedź: wpisano prawidłową cyfrę.';save();render();checkWin()}
+function explainSelectedCell(){
+ const out=$('trainerText'),chips=$('trainerCandidates');chips.innerHTML='';
+ if(selected<0){out.textContent='Najpierw wybierz pole na planszy.';return}
+ if(values[selected]){out.textContent='To pole jest już wypełnione cyfrą '+values[selected]+'. Wybierz puste pole, aby przeanalizować kandydatów.';return}
+ const r=Math.floor(selected/9),c=selected%9,used={row:[],column:[],box:[]};
+ for(let k=0;k<9;k++){if(values[r*9+k])used.row.push(values[r*9+k]);if(values[k*9+c])used.column.push(values[k*9+c]);const bi=(Math.floor(r/3)*3+Math.floor(k/3))*9+Math.floor(c/3)*3+k%3;if(values[bi])used.box.push(values[bi])}
+ const all=[...new Set([...used.row,...used.column,...used.box])].sort((a,b)=>a-b),possible=Array.from({length:9},(_,i)=>i+1).filter(n=>!all.includes(n));
+ const groups=[];if(used.row.length)groups.push('wierszu '+(r+1)+': '+[...new Set(used.row)].sort((a,b)=>a-b).join(', '));if(used.column.length)groups.push('kolumnie '+(c+1)+': '+[...new Set(used.column)].sort((a,b)=>a-b).join(', '));if(used.box.length)groups.push('kwadracie 3×3: '+[...new Set(used.box)].sort((a,b)=>a-b).join(', '));
+ if(!possible.length){out.textContent='Nie ma tu obecnie żadnej możliwej cyfry. Sprawdź wpisy w tym wierszu, kolumnie i kwadracie 3×3.';return}
+ possible.forEach(n=>{const chip=document.createElement('span');chip.textContent=n;chip.style.cssText='display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--blue-soft);color:var(--blue);font-weight:800';chips.append(chip)});
+ if(possible.length===1){out.textContent='Świetnie! To pole ma tylko jednego kandydata: '+possible[0]+'. Pozostałe cyfry są już obecne w '+(groups.length?groups.join('; '):'sąsiednich polach')+'. Wpisz '+possible[0]+'.'}
+ else {const removed=all.length?all.join(', '):'żadna';out.textContent='Pole: wiersz '+(r+1)+', kolumna '+(c+1)+'. Możliwe cyfry: '+possible.join(', ')+'. Wykluczone cyfry: '+removed+', ponieważ występują już w '+(groups.length?groups.join('; '):'odpowiednich obszarach')+'. Szukaj cyfry, która nie występuje w żadnym z tych trzech obszarów.'}
+}
 function check(){let wrong=0,empty=0;for(let i=0;i<81;i++){if(!values[i])empty++;else if(values[i]!==solution[i])wrong++}$('message').textContent=wrong?`Znaleziono ${wrong} błędnych pól.`:empty?`Dotychczas poprawnie. Pozostało ${empty} pustych pól.`:'Wszystko poprawnie!';}
 function checkWin(){if(values.every((v,i)=>v===solution[i])){recordCompletedGame();$('modalTitle').textContent='Gratulacje!';$('modalText').textContent=`Rozwiązano Sudoku w czasie ${formatTime(seconds)}.`;$('modal').classList.add('show');running=false;save()}}
 function formatTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
@@ -188,6 +202,8 @@ $('themeSelect').onchange=e=>{preferences.theme=e.target.value;savePreferences()
 $('digitSize').oninput=e=>{preferences.digitSize=Number(e.target.value);savePreferences();applyPreferences()};
 $('conflictToggle').onchange=e=>{preferences.highlightConflicts=e.target.checked;savePreferences();render()};
 $('sameToggle').onchange=e=>{preferences.highlightSame=e.target.checked;savePreferences();render()};
+$('trainerBtn').onclick=()=>{const p=$('trainerPanel');p.hidden=!p.hidden;$('trainerBtn').classList.toggle('active',!p.hidden);if(!p.hidden){explainSelectedCell();p.scrollIntoView({behavior:'smooth',block:'nearest'})}};
+$('explainBtn').onclick=explainSelectedCell;
 $('notesBtn').onclick=()=>{notesMode=!notesMode;$('notesBtn').textContent='✎ Notatki: '+(notesMode?'WŁ.':'WYŁ.');$('notesBtn').classList.toggle('active',notesMode)};
 $('singlesBtn').onclick=()=>{showSingles=!showSingles;$('singlesBtn').textContent='Pojedyncze: '+(showSingles?'WŁ.':'WYŁ.');$('singlesBtn').classList.toggle('active',showSingles);save();render()};$('undoBtn').onclick=undo;$('eraseBtn').onclick=erase;$('fillNotesBtn').onclick=fillNotes;$('clearNotesBtn').onclick=clearNotes;$('hintBtn').onclick=hint;$('checkBtn').onclick=check;$('newBtn').onclick=()=>startNew(difficulty);$('newGameBtn').onclick=()=>startNew($('difficulty').value);$('dailyBtn').onclick=startDaily;$('statsToggle').onclick=()=>{let p=$('statsPanel'),open=p.hidden;p.hidden=!open;$('statsToggle').setAttribute('aria-expanded',String(open));$('statsToggle').title=open?'Ukryj statystyki':'Pokaż statystyki';if(open)p.scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('restartBtn').onclick=()=>{values=clone(initial);notes=Array.from({length:81},()=>[]);mistakes=0;seconds=0;history=[];running=true;gameCompleted=false;save();render();updateStats();$('message').textContent='Gra rozpoczęta od początku.'};
